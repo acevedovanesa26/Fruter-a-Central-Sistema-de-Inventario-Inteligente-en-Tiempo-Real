@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Application user with role-based access control.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "manager", "warehouse"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "A fruit or vegetable item.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "unit": { "type": "string", "enum": ["kg", "unit", "box"] },
+        "minStock": { "type": "number" },
+        "shelfLifeDays": { "type": "number" },
+        "sku": { "type": "string" },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["name", "category", "unit", "minStock", "shelfLifeDays"]
+    },
+    "InventoryItem": {
+      "title": "Inventory Item",
+      "description": "A specific batch of a product in stock.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "quantity": { "type": "number" },
+        "entryDate": { "type": "string", "format": "date-time" },
+        "expiryDate": { "type": "string", "format": "date-time" },
+        "location": { "type": "string" },
+        "status": { "type": "string", "enum": ["fresh", "near_expiry", "expired"] }
+      },
+      "required": ["productId", "quantity", "entryDate", "expiryDate"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "A provider of fruits and vegetables.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "contactName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" }
+      },
+      "required": ["name", "email"]
+    },
+    "Order": {
+      "title": "Purchase Order",
+      "description": "An order sent to a supplier.",
+      "type": "object",
+      "properties": {
+        "supplierId": { "type": "string" },
+        "supplierName": { "type": "string" },
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "ordered", "received", "cancelled"] },
+        "orderDate": { "type": "string", "format": "date-time" },
+        "estimatedDelivery": { "type": "string", "format": "date-time" }
+      },
+      "required": ["supplierId", "items", "status", "orderDate"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "A record of a sale transaction.",
+      "type": "object",
+      "properties": {
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" }
+      },
+      "required": ["items", "total", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles and roles."
+    },
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Product catalog."
+    },
+    "/inventory/{itemId}": {
+      "schema": "InventoryItem",
+      "description": "Real-time stock batches."
+    },
+    "/suppliers/{supplierId}": {
+      "schema": "Supplier",
+      "description": "Supplier directory."
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Purchase orders."
+    },
+    "/sales/{saleId}": {
+      "schema": "Sale",
+      "description": "Sales records."
+    }
+  }
+}

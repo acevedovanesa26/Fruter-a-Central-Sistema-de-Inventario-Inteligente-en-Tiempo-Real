@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: users
+    // Fields: uid, email, role, displayName, createdAt
+    //
+    // Collection: products
+    // Fields: name, category, unit, minStock, shelfLifeDays, sku, imageUrl
+    //
+    // Collection: inventory
+    // Fields: productId, productName, quantity, entryDate, expiryDate, location, status
+    //
+    // Collection: suppliers
+    // Fields: name, contactName, email, phone, address
+    //
+    // Collection: orders
+    // Fields: supplierId, supplierName, items, total, status, orderDate, estimatedDelivery
+    //
+    // Collection: sales
+    // Fields: items, total, timestamp, userId
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function userExists() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isAdmin() {
+      let adminEmails = ["motatovanesa@gmail.com", "vacevedom1@ucentral.edu.co"];
+      return isAuthenticated() && 
+        ((userExists() && getUserData().role == 'admin') ||
+         (request.auth.token.email in adminEmails && request.auth.token.email_verified == true));
+    }
+
+    function isManager() {
+      return isAdmin() || (isAuthenticated() && userExists() && getUserData().role == 'manager');
+    }
+
+    function isWarehouse() {
+      return isManager() || (isAuthenticated() && userExists() && getUserData().role == 'warehouse');
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(userId);
+      allow update: if isAdmin() || (isOwner(userId) && request.resource.data.role == resource.data.role);
+    }
+
+    match /products/{productId} {
+      allow read: if isAuthenticated();
+      allow write: if isWarehouse();
+    }
+
+    match /inventory/{itemId} {
+      allow read: if isAuthenticated();
+      allow write: if isWarehouse();
+    }
+
+    match /suppliers/{supplierId} {
+      allow read: if isWarehouse();
+      allow write: if isWarehouse();
+    }
+
+    match /orders/{orderId} {
+      allow read: if isWarehouse();
+      allow write: if isManager();
+    }
+
+    match /sales/{saleId} {
+      allow read: if isWarehouse();
+      allow create: if isWarehouse();
+      allow update, delete: if isManager();
+    }
+  }
+}

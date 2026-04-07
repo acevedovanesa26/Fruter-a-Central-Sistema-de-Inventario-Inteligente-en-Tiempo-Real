@@ -1,0 +1,5 @@
+{
+  "name": "Frutería Central – Inventario Inteligente",
+  "description": "Sistema integral de gestión de inventario en tiempo real para fruterías, con escaneo QR, alertas de caducidad y automatización de pedidos.",
+  "requestFramePermissions": ["camera"]
+}
